@@ -1,0 +1,31 @@
+services:
+  frontend:
+    image: brucilao/horticontrol-frontend:latest
+    container_name: horticontrol-frontend
+    restart: always
+    networks:
+      - public-edge-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-lb
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      FRONTEND_UPSTREAM: ${FRONTEND_UPSTREAM:-frontend:80}
+      BACKEND_A_HOST: ${BACKEND_A_HOST:-${PRIVATE_EC2_IP:-10.0.2.10}:8080}
+      BACKEND_B_HOST: ${BACKEND_B_HOST:-${PRIVATE_EC2_IP:-10.0.2.10}:8082}
+      MICROSERVICE_A_HOST: ${MICROSERVICE_A_HOST:-${PRIVATE_EC2_IP:-10.0.2.10}:8081}
+      MICROSERVICE_B_HOST: ${MICROSERVICE_B_HOST:-${PRIVATE_EC2_IP:-10.0.2.10}:8083}
+    volumes:
+      - ./nginx-lb.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - frontend
+    networks:
+      - public-edge-net
+
+networks:
+  public-edge-net:
+    name: public-edge-net
+    driver: bridge

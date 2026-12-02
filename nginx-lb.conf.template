@@ -1,0 +1,107 @@
+# ==============================================================================
+# Nginx Load Balancer - HortiControl (EC2 Publica -> EC2 Privada)
+# ==============================================================================
+# Montado em /etc/nginx/templates/default.conf.template no container nginx:alpine.
+# ==============================================================================
+
+upstream backend_cluster {
+    least_conn;
+    server ${BACKEND_A_HOST} max_fails=3 fail_timeout=15s;
+    server ${BACKEND_B_HOST} max_fails=3 fail_timeout=15s;
+    keepalive 32;
+}
+
+upstream microservice_cluster {
+    least_conn;
+    server ${MICROSERVICE_A_HOST} max_fails=3 fail_timeout=15s;
+    server ${MICROSERVICE_B_HOST} max_fails=3 fail_timeout=15s;
+    keepalive 32;
+}
+
+upstream frontend_app {
+    server ${FRONTEND_UPSTREAM} max_fails=3 fail_timeout=15s;
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    server_tokens off;
+    client_max_body_size 20M;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location = /health {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "OK\n";
+    }
+
+    location ^~ /api/internal/ {
+        return 403;
+    }
+
+    location ^~ /api/ {
+        proxy_pass http://backend_cluster/;
+
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 30s;
+        proxy_read_timeout 60s;
+
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+
+        add_header X-Upstream-Server $upstream_addr always;
+    }
+
+    location ^~ /export-api/ {
+        proxy_pass http://microservice_cluster/;
+
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+
+        proxy_cookie_path / /export-api;
+
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 120s;
+        proxy_buffering off;
+
+        proxy_next_upstream error timeout invalid_header http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+
+        add_header X-Upstream-Server $upstream_addr always;
+    }
+
+    location / {
+        proxy_pass http://frontend_app;
+
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
