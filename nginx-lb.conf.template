@@ -12,7 +12,8 @@ upstream backend_cluster {
 }
 
 upstream microservice_cluster {
-    least_conn;
+    # ip_hash garante afinidade por cliente durante exportacao assincrona de PDF
+    ip_hash;
     server ${MICROSERVICE_A_HOST} max_fails=3 fail_timeout=15s;
     server ${MICROSERVICE_B_HOST} max_fails=3 fail_timeout=15s;
     keepalive 32;

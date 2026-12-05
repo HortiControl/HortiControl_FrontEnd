@@ -21,8 +21,34 @@ function baixar(conteudo, nome) {
   URL.revokeObjectURL(url);
 }
 
+function extrairMensagemErro(error, fallback) {
+  const data = error?.response?.data;
+  if (data && typeof data === "object") {
+    return data.mensagem || data.message || data.erro || fallback;
+  }
+  return error?.message || fallback;
+}
+
 export async function exportarPedidosPdf(filtro) {
-  const { data: solicitacao } = await apiExport.post("/exportacoes", filtro);
+  let solicitacao;
+
+  try {
+    const response = await apiExport.post("/exportacoes", filtro);
+    solicitacao = response.data;
+  } catch (error) {
+    throw new Error(
+      extrairMensagemErro(
+        error,
+        "Não foi possível iniciar a exportação do PDF."
+      )
+    );
+  }
+
+  if (!solicitacao?.id) {
+    throw new Error(
+      "Resposta inválida do serviço de exportação ao iniciar o PDF."
+    );
+  }
 
   let exportacao = solicitacao;
 
@@ -33,8 +59,17 @@ export async function exportarPedidosPdf(filtro) {
 
     await esperar(INTERVALO);
 
-    const { data } = await apiExport.get(`/exportacoes/${solicitacao.id}`);
-    exportacao = data;
+    try {
+      const { data } = await apiExport.get(`/exportacoes/${solicitacao.id}`);
+      exportacao = data;
+    } catch (error) {
+      throw new Error(
+        extrairMensagemErro(
+          error,
+          "Falha ao consultar o andamento da exportação do PDF."
+        )
+      );
+    }
   }
 
   if (exportacao.status === "FALHOU") {
@@ -45,10 +80,22 @@ export async function exportarPedidosPdf(filtro) {
     throw new Error("A exportação está demorando mais que o esperado.");
   }
 
-  const { data: arquivo } = await apiExport.get(
-    `/exportacoes/${solicitacao.id}/arquivo`,
-    { responseType: "blob" },
-  );
+  let arquivo;
+  try {
+    const response = await apiExport.get(
+      `/exportacoes/${solicitacao.id}/arquivo`,
+      { responseType: "blob" },
+    );
+    arquivo = response.data;
+  } catch (error) {
+    throw new Error(
+      extrairMensagemErro(error, "Não foi possível baixar o arquivo PDF.")
+    );
+  }
+
+  if (!(arquivo instanceof Blob) || arquivo.size === 0) {
+    throw new Error("O arquivo PDF retornado está vazio ou inválido.");
+  }
 
   baixar(arquivo, exportacao.nomeDoArquivo);
 

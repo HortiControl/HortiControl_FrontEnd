@@ -36,7 +36,11 @@ jobs:
             if [ -f ~/frontend/docker-compose.yml ]; then
               cd ~/frontend
               docker compose pull frontend
-              docker compose up -d frontend nginx
+              docker compose up -d --force-recreate frontend nginx
+            elif [ -f ~/HortiControl_FrontEnd/docker-compose.yml ]; then
+              cd ~/HortiControl_FrontEnd
+              docker compose pull frontend
+              docker compose up -d --force-recreate frontend nginx
             else
               docker stop horticontrol-frontend || true
               docker rm horticontrol-frontend || true

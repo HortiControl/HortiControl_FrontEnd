@@ -1,11 +1,10 @@
 import axios from "axios";
 
+const EXPORT_API_URL = import.meta.env.VITE_EXPORT_API_URL ?? "/export-api";
 
 const apiExport = axios.create({
-    // baseURL: "https://horticontrol-export.onrender.com"
-    //   baseURL: "http://localhost:8081",
-    baseURL: import.meta.env.VITE_EXPORT_API_URL || "",
-    withCredentials: true,
+  baseURL: EXPORT_API_URL,
+  withCredentials: true,
 });
 
 /*
@@ -17,42 +16,56 @@ const apiExport = axios.create({
  * do POST, aí um token reaproveitado volta 403. Por isso buscamos sempre.
  */
 async function obterCsrf() {
-    const { data } = await apiExport.get("/csrf");
+  const { data } = await apiExport.get("/csrf");
 
-    return {
-        token: data?.token,
-        headerName: data?.headerName ?? "X-XSRF-TOKEN-EXPORTACAO",
+  if (!data?.token || typeof data.token !== "string") {
+    throw new Error(
+      "Não foi possível obter o token CSRF do serviço de exportação de PDF."
+    );
+  }
+
+  return {
+    token: data.token,
+    headerName: data?.headerName ?? "X-XSRF-TOKEN-EXPORTACAO",
+  };
+}
+
+function definirHeader(config, nome, valor) {
+  if (typeof config.headers?.set === "function") {
+    config.headers.set(nome, valor);
+  } else {
+    config.headers = {
+      ...config.headers,
+      [nome]: valor,
     };
+  }
 }
 
 // Só o POST /exportacoes altera estado; os demais endpoints são GET.
 apiExport.interceptors.request.use(async (config) => {
-    const metodo = (config.method || "get").toLowerCase();
+  const metodo = (config.method || "get").toLowerCase();
 
-    if (metodo === "post") {
-        const { token, headerName } = await obterCsrf();
+  if (metodo === "post") {
+    const { token, headerName } = await obterCsrf();
+    definirHeader(config, headerName, token);
+  }
 
-        if (token) {
-            config.headers[headerName] = token;
-        }
-    }
-
-    return config;
+  return config;
 });
 
 // Se mesmo assim der 403, tenta mais uma vez com um token novo.
 apiExport.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        const requisicao = error.config;
+  (response) => response,
+  (error) => {
+    const requisicao = error.config;
 
-        if (error.response?.status === 403 && requisicao && !requisicao._repetida) {
-            requisicao._repetida = true;
-            return apiExport(requisicao);
-        }
-
-        return Promise.reject(error);
+    if (error.response?.status === 403 && requisicao && !requisicao._repetida) {
+      requisicao._repetida = true;
+      return apiExport(requisicao);
     }
+
+    return Promise.reject(error);
+  }
 );
 
 export default apiExport;

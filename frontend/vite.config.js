@@ -24,8 +24,8 @@ export default defineConfig({
     // Variáveis de ambiente só para os testes.
     // O api.js lança erro se VITE_API_URL não existir, então definimos aqui.
     env: {
-      VITE_API_URL: '',
-      VITE_EXPORT_API_URL: '',
+      VITE_API_URL: '/api',
+      VITE_EXPORT_API_URL: '/export-api',
     },
  
     coverage: {
