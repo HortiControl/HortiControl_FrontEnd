@@ -4,7 +4,6 @@ import banner from "../../assets/banner.png";
 import logo from "../../assets/HortiControlLogo.png";
 import { useLoginPageState } from "../../hooks/Login/useLoginPageState";
 import { CampoAuthComIcone } from "./CampoAuthComIcone";
-import { ReplicaBadge } from "../ReplicaBadge";
 
 const LABEL_CLASS = "mb-1.5 ml-1 text-xs font-semibold text-gray-700 sm:text-sm";
 
@@ -93,8 +92,6 @@ const LoginCard = () => {
             Cadastre-se
           </span>
         </p>
-
-        <ReplicaBadge variante="login" />
       </div>
     </div>
   );
