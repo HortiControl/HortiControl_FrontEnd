@@ -84,7 +84,7 @@ const LoginCard = () => {
         </form>
 
         <p className="mt-6 text-xs text-gray-600 sm:text-sm">
-          Não têm uma conta?{" "}
+          Não tem uma conta?{" "}
           <span
             onClick={direcionarCadastro}
             className="text-[#009951] font-bold cursor-pointer hover:underline"

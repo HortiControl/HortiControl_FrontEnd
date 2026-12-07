@@ -26,7 +26,7 @@ export function AlterarSenhaForm({ senhas, onChangeCampo, onAtualizarSenha }) {
           type="password"
           value={senhas.novaSenha}
           onChange={(valor) => onChangeCampo("novaSenha", valor)}
-          placeholder="Mínimo 5 Caracteres"
+          placeholder="Mínimo 5 caracteres"
         />
         <CampoComIcone
           icon={Lock}
