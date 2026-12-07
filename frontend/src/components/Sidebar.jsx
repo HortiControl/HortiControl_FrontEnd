@@ -20,6 +20,7 @@ import logoImg from "../assets/logo.png";
  * e a remoção do cookie HttpOnly.
  */
 import { useAuth } from "../context/AuthContext";
+import { ReplicaBadge } from "./ReplicaBadge";
 
 export function Sidebar({
   activeItem,
@@ -159,6 +160,8 @@ export function Sidebar({
           );
         })}
       </nav>
+
+      <ReplicaBadge variante="sidebar" />
 
       <div className="border-t border-green-800 p-4">
         <button

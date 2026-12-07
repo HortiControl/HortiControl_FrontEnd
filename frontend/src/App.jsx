@@ -26,6 +26,7 @@ import {
 import {
   AuthProvider,
 } from "./context/AuthContext";
+import { ReplicaProvider } from "./context/ReplicaContext";
 
 /*
  * Outlet representa a rota filha que será
@@ -45,7 +46,8 @@ function App() {
      * Disponibiliza as notificações
      * para toda a aplicação.
      */
-    <NotificationProvider>
+    <ReplicaProvider>
+      <NotificationProvider>
 
       {/*
        * BrowserRouter ativa o sistema
@@ -147,6 +149,7 @@ function App() {
         </AuthProvider>
       </BrowserRouter>
     </NotificationProvider>
+    </ReplicaProvider>
   );
 }
 

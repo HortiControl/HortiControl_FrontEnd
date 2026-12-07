@@ -53,6 +53,67 @@ textarea {
   }
 }
 
+/* ==============================================================================
+ * Tema Dinamico do Load Balancer (Replica B = Azul | Replica A = Verde padrao)
+ * Ativado automaticamente quando Nginx direciona o carregamento para backend-b.
+ * ============================================================================== */
+html[data-replica="B"] .bg-\[\#0B623C\] {
+  background-color: #0b3c6b !important;
+}
+
+html[data-replica="B"] .bg-\[\#00a859\],
+html[data-replica="B"] .bg-\[\#009951\],
+html[data-replica="B"] .bg-\[\#10b981\] {
+  background-color: #1d6fd8 !important;
+}
+
+html[data-replica="B"] .hover\:bg-\[\#0a9154\]:hover,
+html[data-replica="B"] .hover\:bg-\[\#008f4c\]:hover,
+html[data-replica="B"] .hover\:bg-\[\#007d42\]:hover,
+html[data-replica="B"] .hover\:bg-\[\#007d43\]:hover,
+html[data-replica="B"] .hover\:bg-\[\#007a43\]:hover {
+  background-color: #1557b0 !important;
+}
+
+html[data-replica="B"] .hover\:bg-\[\#0a4f30\]:hover {
+  background-color: #082d52 !important;
+}
+
+html[data-replica="B"] .text-\[\#00a859\],
+html[data-replica="B"] .text-\[\#009951\],
+html[data-replica="B"] .text-green-600,
+html[data-replica="B"] .text-green-700,
+html[data-replica="B"] .hover\:text-\[\#00a859\]:hover {
+  color: #1d6fd8 !important;
+}
+
+html[data-replica="B"] .text-green-100 {
+  color: #dbeafe !important;
+}
+
+html[data-replica="B"] .text-green-300 {
+  color: #93c5fd !important;
+}
+
+html[data-replica="B"] .border-\[\#00a859\],
+html[data-replica="B"] .border-\[\#009951\] {
+  border-color: #1d6fd8 !important;
+}
+
+html[data-replica="B"] .border-green-800 {
+  border-color: #1e4e79 !important;
+}
+
+html[data-replica="B"] .border-green-300,
+html[data-replica="B"] .border-green-100 {
+  border-color: #93c5fd !important;
+}
+
+html[data-replica="B"] .bg-green-50,
+html[data-replica="B"] .bg-green-100 {
+  background-color: #dbeafe !important;
+}
+
 
 
 
